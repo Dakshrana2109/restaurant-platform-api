@@ -7,6 +7,7 @@ import { AppService } from './app.service';
 import { PrismaModule } from './shared/prisma/prisma.module';
 import { AuthModule } from './slices/auth/auth.module';
 import { AdminModule } from './slices/admin/admin.module';
+import { OutletModule } from './slices/outlet/outlet.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AdminModule } from './slices/admin/admin.module';
     PrismaModule,
     AuthModule,
     AdminModule,
+    OutletModule,
   ],
   controllers: [AppController],
   providers: [
