@@ -8,6 +8,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
 import { AuthModule } from './slices/auth/auth.module';
 import { AdminModule } from './slices/admin/admin.module';
 import { OutletModule } from './slices/outlet/outlet.module';
+import { MenuModule } from './slices/menu/menu.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { OutletModule } from './slices/outlet/outlet.module';
     AuthModule,
     AdminModule,
     OutletModule,
+    MenuModule,
   ],
   controllers: [AppController],
   providers: [
