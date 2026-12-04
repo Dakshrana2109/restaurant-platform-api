@@ -12,6 +12,7 @@ import { MenuModule } from './slices/menu/menu.module';
 import { OffersModule } from './slices/offers/offers.module';
 import { CatalogModule } from './slices/catalog/catalog.module';
 import { CartModule } from './slices/cart/cart.module';
+import { OrdersModule } from './slices/orders/orders.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { CartModule } from './slices/cart/cart.module';
     OffersModule,
     CatalogModule,
     CartModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [
