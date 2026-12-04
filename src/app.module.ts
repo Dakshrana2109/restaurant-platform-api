@@ -9,6 +9,7 @@ import { AuthModule } from './slices/auth/auth.module';
 import { AdminModule } from './slices/admin/admin.module';
 import { OutletModule } from './slices/outlet/outlet.module';
 import { MenuModule } from './slices/menu/menu.module';
+import { OffersModule } from './slices/offers/offers.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { MenuModule } from './slices/menu/menu.module';
     AdminModule,
     OutletModule,
     MenuModule,
+    OffersModule,
   ],
   controllers: [AppController],
   providers: [
