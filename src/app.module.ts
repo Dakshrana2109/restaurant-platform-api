@@ -10,6 +10,8 @@ import { AdminModule } from './slices/admin/admin.module';
 import { OutletModule } from './slices/outlet/outlet.module';
 import { MenuModule } from './slices/menu/menu.module';
 import { OffersModule } from './slices/offers/offers.module';
+import { CatalogModule } from './slices/catalog/catalog.module';
+import { CartModule } from './slices/cart/cart.module';
 
 @Module({
   imports: [
@@ -22,6 +24,8 @@ import { OffersModule } from './slices/offers/offers.module';
     OutletModule,
     MenuModule,
     OffersModule,
+    CatalogModule,
+    CartModule,
   ],
   controllers: [AppController],
   providers: [
