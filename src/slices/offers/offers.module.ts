@@ -1,8 +1,5 @@
 import { Module } from '@nestjs/common';
-import {
-  AdminOffersController,
-  VendorOffersController,
-} from './offers.controller';
+import { AdminOffersController, VendorOffersController } from './offers.controller';
 import { OffersService } from './offers.service';
 
 @Module({
