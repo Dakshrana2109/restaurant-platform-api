@@ -13,6 +13,7 @@ import { OffersModule } from './slices/offers/offers.module';
 import { CatalogModule } from './slices/catalog/catalog.module';
 import { CartModule } from './slices/cart/cart.module';
 import { OrdersModule } from './slices/orders/orders.module';
+import { ReviewsModule } from './slices/reviews/reviews.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { OrdersModule } from './slices/orders/orders.module';
     CatalogModule,
     CartModule,
     OrdersModule,
+    ReviewsModule,
   ],
   controllers: [AppController],
   providers: [

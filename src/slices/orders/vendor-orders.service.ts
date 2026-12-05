@@ -6,6 +6,7 @@ import {
 import { OrderStatus, PaymentMethod, RefundStatus } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { orderInclude } from './orders.service';
+import { RiderService } from './rider.service';
 
 // Which current status each new status may come from (section 6 of the SRS).
 const ALLOWED_FROM: Partial<Record<OrderStatus, OrderStatus[]>> = {
@@ -19,7 +20,10 @@ const ALLOWED_FROM: Partial<Record<OrderStatus, OrderStatus[]>> = {
 
 @Injectable()
 export class VendorOrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rider: RiderService,
+  ) {}
 
   // VEN-09: incoming orders of this vendor outlets.
   list(userId: number, status?: OrderStatus) {
@@ -54,6 +58,8 @@ export class VendorOrdersService {
         'Cannot move an order from ' + order.status + ' to ' + to,
       );
     }
+    if (to === OrderStatus.OUT_FOR_DELIVERY) await this.rider.dispatch(id);
+    if (to === OrderStatus.DELIVERED) await this.rider.release(id);
     return this.prisma.order.findUnique({
       where: { id },
       include: orderInclude,

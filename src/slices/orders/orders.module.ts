@@ -5,12 +5,18 @@ import {
   VendorOrdersController,
 } from './orders.controller';
 import { OrdersService } from './orders.service';
+import { RiderController } from './rider.controller';
+import { RiderService } from './rider.service';
 import { VendorOrdersService } from './vendor-orders.service';
 
 @Module({
   imports: [CartModule],
-  controllers: [CustomerOrdersController, VendorOrdersController],
-  providers: [OrdersService, VendorOrdersService],
-  exports: [OrdersService, VendorOrdersService],
+  controllers: [
+    CustomerOrdersController,
+    VendorOrdersController,
+    RiderController,
+  ],
+  providers: [OrdersService, VendorOrdersService, RiderService],
+  exports: [OrdersService, VendorOrdersService, RiderService],
 })
 export class OrdersModule {}
