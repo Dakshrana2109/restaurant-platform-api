@@ -23,6 +23,18 @@ export class AdminPayrollController {
   vendors() {
     return this.payroll.adminVendorSummary();
   }
+
+  @Post('batches')
+  createBatch(
+    @CurrentUser() u: JwtPayload,
+    @Body() dto: CreateBatchDto,
+  ) {
+    return this.payroll.createBatch(
+      u.sub,
+      dto.periodStart,
+      dto.periodEnd,
+    );
+  }
 }
 
 @Roles(Role.VENDOR)
@@ -35,3 +47,4 @@ export class VendorPayrollController {
     return { vendorUserId: u.sub };
   }
 }
+
