@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PayoutStatus } from '@prisma/client';
+import { OrderStatus, PayoutStatus } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
 
@@ -18,7 +18,7 @@ export class PayrollService {
         outlets: {
           include: {
             orders: {
-              where: { status: 'DELIVERED' },
+              where: { status: OrderStatus.DELIVERED },
             },
           },
         },
@@ -30,16 +30,21 @@ export class PayrollService {
         .flatMap((o) => o.orders)
         .reduce((s, o) => s + Number(o.total), 0);
 
-      const commission =
-        Math.round(gross * commissionRate) / 100;
+      const commission = Number(
+  ((gross * commissionRate) / 100).toFixed(2),
+);
 
-      return {
-        vendorId: v.id,
-        businessName: v.businessName,
-        gross,
-        commission,
-        net: gross - commission,
-      };
+const net = Number(
+  (gross - commission).toFixed(2),
+);
+
+return {
+  vendorId: v.id,
+  businessName: v.businessName,
+  gross,
+  commission,
+  net,
+};
     });
   }
 
