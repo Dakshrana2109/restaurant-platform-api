@@ -11,6 +11,7 @@ export class PayrollService {
   ) {}
 
   async adminVendorSummary() {
+
     const commissionRate = (await this.settings.all()).commissionRate;
 
     const vendors = await this.prisma.vendorProfile.findMany({
