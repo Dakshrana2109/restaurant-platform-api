@@ -14,6 +14,7 @@ import { CatalogModule } from './slices/catalog/catalog.module';
 import { CartModule } from './slices/cart/cart.module';
 import { OrdersModule } from './slices/orders/orders.module';
 import { ReviewsModule } from './slices/reviews/reviews.module';
+import { MenuCardsModule } from './slices/menu-cards/menu-cards.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { ReviewsModule } from './slices/reviews/reviews.module';
     CartModule,
     OrdersModule,
     ReviewsModule,
+    MenuCardsModule,
   ],
   controllers: [AppController],
   providers: [
