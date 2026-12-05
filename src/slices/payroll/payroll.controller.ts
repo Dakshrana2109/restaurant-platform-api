@@ -35,6 +35,26 @@ export class AdminPayrollController {
       dto.periodEnd,
     );
   }
+
+  @Get('batches')
+  batches() {
+    return this.payroll.listBatches();
+  }
+
+  @Get('batches/:id')
+  batch(@Param('id', ParseIntPipe) id: number) {
+    return this.payroll.getBatch(id);
+  }
+
+  @Patch('batches/:id/process')
+  process(@Param('id', ParseIntPipe) id: number) {
+    return this.payroll.setStatus(id, PayoutStatus.PROCESSED);
+  }
+
+  @Patch('batches/:id/pay')
+  pay(@Param('id', ParseIntPipe) id: number) {
+    return this.payroll.setStatus(id, PayoutStatus.PAID);
+  }
 }
 
 @Roles(Role.VENDOR)
@@ -47,4 +67,5 @@ export class VendorPayrollController {
     return { vendorUserId: u.sub };
   }
 }
+
 
