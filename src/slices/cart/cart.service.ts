@@ -11,6 +11,7 @@ import {
   Prisma,
 } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
+import { SettingsService } from '../settings/settings.service';
 import { AddItemDto } from './dto/cart.dto';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -26,7 +27,10 @@ type CartFull = Prisma.CartGetPayload<{
 
 @Injectable()
 export class CartService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly settings: SettingsService,
+  ) {}
 
   private async ownCart(customerId: number, id: number) {
     const cart = await this.prisma.cart.findFirst({
@@ -54,7 +58,7 @@ export class CartService {
     return null;
   }
 
-  private price(cart: CartFull) {
+  private price(cart: CartFull, deliveryFee: number) {
     const lines = cart.items.map((it) => {
       const chosen = list(it.addOns) as string[];
       const offered = list(it.dish.addOns) as { name: string; price: number }[];
@@ -95,7 +99,7 @@ export class CartService {
       }
       discount = r2(Math.min(discount, subtotal));
     }
-    const deliveryFee = 0;
+    // The delivery fee comes from the platform settings (ADM-06).
     return {
       id: cart.id,
       outletId: cart.outletId,
@@ -120,7 +124,7 @@ export class CartService {
       },
     });
     if (!cart) throw new NotFoundException('Cart not found');
-    return this.price(cart);
+    return this.price(cart, (await this.settings.all()).deliveryFee);
   }
 
   // BR-02: one active cart per outlet; opening again returns the same cart.
