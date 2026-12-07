@@ -19,6 +19,7 @@ import { ProfileModule } from './slices/profile/profile.module';
 import { SettingsModule } from './slices/settings/settings.module';
 import { ComplaintsModule } from './slices/complaints/complaints.module';
 import { PayrollModule } from './slices/payroll/payroll.module';
+import { RealtimeModule } from './realtime/realtime.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { PayrollModule } from './slices/payroll/payroll.module';
     SettingsModule,
     ComplaintsModule,
     PayrollModule,
+    RealtimeModule,
   ],
   controllers: [AppController],
   providers: [
@@ -49,3 +51,4 @@ import { PayrollModule } from './slices/payroll/payroll.module';
   ],
 })
 export class AppModule { }
+

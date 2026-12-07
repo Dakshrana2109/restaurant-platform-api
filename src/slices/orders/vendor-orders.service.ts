@@ -7,6 +7,7 @@ import { OrderStatus, PaymentMethod, RefundStatus } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { orderInclude } from './orders.service';
 import { RiderService } from './rider.service';
+import { RealtimeService } from '../../realtime/realtime.service';
 
 // Which current status each new status may come from (section 6 of the SRS).
 const ALLOWED_FROM: Partial<Record<OrderStatus, OrderStatus[]>> = {
@@ -23,6 +24,7 @@ export class VendorOrdersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly rider: RiderService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   // VEN-09: incoming orders of this vendor outlets.
@@ -60,9 +62,17 @@ export class VendorOrdersService {
     }
     if (to === OrderStatus.OUT_FOR_DELIVERY) await this.rider.dispatch(id);
     if (to === OrderStatus.DELIVERED) await this.rider.release(id);
-    return this.prisma.order.findUnique({
+    const updated = await this.prisma.order.findUnique({
       where: { id },
       include: orderInclude,
     });
+
+    if (updated) {
+      this.realtime.emitOrderStatus(updated.id, updated.status);
+    }
+
+    return updated;
   }
 }
+
+

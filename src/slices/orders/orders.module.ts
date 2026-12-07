@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CartModule } from '../cart/cart.module';
+import { RealtimeModule } from '../../realtime/realtime.module';
 import {
   CustomerOrdersController,
   VendorOrdersController,
@@ -10,7 +11,7 @@ import { RiderService } from './rider.service';
 import { VendorOrdersService } from './vendor-orders.service';
 
 @Module({
-  imports: [CartModule],
+  imports: [CartModule, RealtimeModule],
   controllers: [
     CustomerOrdersController,
     VendorOrdersController,
