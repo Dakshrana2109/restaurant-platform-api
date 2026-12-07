@@ -17,6 +17,7 @@ import { ReviewsModule } from './slices/reviews/reviews.module';
 import { MenuCardsModule } from './slices/menu-cards/menu-cards.module';
 import { ProfileModule } from './slices/profile/profile.module';
 import { SettingsModule } from './slices/settings/settings.module';
+import { ComplaintsModule } from './slices/complaints/complaints.module';
 import { PayrollModule } from './slices/payroll/payroll.module';
 
 @Module({
@@ -37,6 +38,7 @@ import { PayrollModule } from './slices/payroll/payroll.module';
     MenuCardsModule,
     ProfileModule,
     SettingsModule,
+    ComplaintsModule,
     PayrollModule,
   ],
   controllers: [AppController],
