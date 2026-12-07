@@ -25,15 +25,8 @@ export class AdminPayrollController {
   }
 
   @Post('batches')
-  createBatch(
-    @CurrentUser() u: JwtPayload,
-    @Body() dto: CreateBatchDto,
-  ) {
-    return this.payroll.createBatch(
-      u.sub,
-      dto.periodStart,
-      dto.periodEnd,
-    );
+  createBatch(@CurrentUser() u: JwtPayload, @Body() dto: CreateBatchDto) {
+    return this.payroll.createBatch(u.sub, dto.periodStart, dto.periodEnd);
   }
 
   @Get('batches')
@@ -64,8 +57,11 @@ export class VendorPayrollController {
 
   @Get('earnings')
   earnings(@CurrentUser() u: JwtPayload) {
-    return { vendorUserId: u.sub };
+    return this.payroll.vendorEarnings(u.sub);
+  }
+
+  @Get('payouts')
+  payouts(@CurrentUser() u: JwtPayload) {
+    return this.payroll.vendorPayouts(u.sub);
   }
 }
-
-
