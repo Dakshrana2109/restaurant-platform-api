@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { OrderStatus } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
+import { RealtimeService } from '../../realtime/realtime.service';
 
 // The dummy rider needs this long to reach the customer.
 const TRIP_MS = 60_000;
@@ -11,7 +12,10 @@ export class RiderService {
   // When each trip started (kept in memory for the simulation).
   private readonly started = new Map<number, number>();
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly realtime: RealtimeService,
+  ) {}
 
   // Called when the vendor sends the order out for delivery.
   async dispatch(orderId: number) {
@@ -107,7 +111,7 @@ export class RiderService {
         data: { currentLat: lat, currentLng: lng },
       });
     }
-    return {
+    const tracking = {
       orderId,
       status: order.status,
       rider: order.rider ? { id: order.rider.id, name: order.rider.name } : null,
@@ -115,5 +119,10 @@ export class RiderService {
       progress: Math.round(progress * 100) / 100,
       etaSeconds: Math.round(((1 - progress) * TRIP_MS) / 1000),
     };
+
+    this.realtime.emitRiderLocation(orderId, tracking);
+
+    return tracking;
   }
 }
+
