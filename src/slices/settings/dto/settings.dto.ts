@@ -41,4 +41,16 @@ export class UpdateSettingsDto {
   @IsOptional()
   @IsBoolean()
   offersEnabled?: boolean;
+
+  // RS-05: switches the rider map widget on or off.
+  @IsOptional()
+  @IsBoolean()
+  riderMapEnabled?: boolean;
+
+  // RS-04: average rider speed, used to work out trip time and ETA.
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  @Max(300)
+  riderSpeedKmh?: number;
 }

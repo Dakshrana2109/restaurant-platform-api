@@ -10,6 +10,8 @@ export interface Settings {
   chatbotEnabled: boolean;
   reviewsEnabled: boolean;
   offersEnabled: boolean;
+  riderMapEnabled: boolean;
+  riderSpeedKmh: number;
 }
 
 // Used when the admin has not set a value yet.
@@ -21,6 +23,8 @@ const DEFAULTS: Record<string, string> = {
   chatbotEnabled: 'true',
   reviewsEnabled: 'true',
   offersEnabled: 'true',
+  riderMapEnabled: 'true',
+  riderSpeedKmh: '30',
 };
 
 @Injectable()
@@ -39,6 +43,8 @@ export class SettingsService {
       chatbotEnabled: raw.chatbotEnabled === 'true',
       reviewsEnabled: raw.reviewsEnabled === 'true',
       offersEnabled: raw.offersEnabled === 'true',
+      riderMapEnabled: raw.riderMapEnabled === 'true',
+      riderSpeedKmh: Number(raw.riderSpeedKmh),
     };
   }
 
@@ -52,6 +58,7 @@ export class SettingsService {
       chatbotEnabled: s.chatbotEnabled,
       reviewsEnabled: s.reviewsEnabled,
       offersEnabled: s.offersEnabled,
+      riderMapEnabled: s.riderMapEnabled,
     };
   }
 

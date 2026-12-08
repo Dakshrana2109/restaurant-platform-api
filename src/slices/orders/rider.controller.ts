@@ -11,7 +11,7 @@ export class RiderController {
   constructor(private readonly rider: RiderService) {}
 
   @Get(':id/tracking')
-  track(@CurrentUser() u: JwtPayload, @Param('id', ParseIntPipe) id: number) {
+  track(@CurrentUser() u: JwtPayload, @Param('id', ParseIntPipe) id: number): Promise<any> {
     return this.rider.track(u.sub, id);
   }
 }

@@ -23,10 +23,12 @@ import { PayrollModule } from './slices/payroll/payroll.module';
 import { RealtimeModule } from './realtime/realtime.module';
 
 import { HealthModule } from './slices/health/health.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
     HealthModule,
+    ScheduleModule.forRoot(),
     ConfigModule.forRoot({
       isGlobal: true,
       validationSchema: Joi.object({

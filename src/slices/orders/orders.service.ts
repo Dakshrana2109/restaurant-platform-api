@@ -14,6 +14,7 @@ import {
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { distanceKm } from '../../shared/utils/geo';
 import { CartService } from '../cart/cart.service';
+import { RealtimeService } from '../../realtime/realtime.service';
 import { PlaceOrderDto } from './dto/order.dto';
 
 export const orderInclude = {
@@ -26,6 +27,7 @@ export class OrdersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly carts: CartService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   // CUS-08: each cart produces exactly one order.
@@ -87,6 +89,7 @@ export class OrdersService {
       });
       return created;
     });
+    this.realtime.emitNewOrder(order.id);
     return this.getMine(customerId, order.id);
   }
 
@@ -128,6 +131,7 @@ export class OrdersService {
     if (res.count === 0) {
       throw new BadRequestException('This order can no longer be cancelled');
     }
+    this.realtime.emitOrderStatus(id, OrderStatus.CANCELLED);
     return this.getMine(customerId, id);
   }
 
