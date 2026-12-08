@@ -72,7 +72,12 @@ export class AuthService implements OnModuleInit {
     };
     if (dto.role === 'VENDOR') {
       // Vendor starts as PENDING until an admin approves (ADM-01)
-      data.vendorProfile = { create: { businessName: dto.businessName ?? '' } };
+      data.vendorProfile = {
+        create: {
+          businessName: dto.businessName ?? '',
+          documents: dto.documents ?? [],
+        },
+      };
     }
 
     const user = await this.prisma.user.create({ data });

@@ -36,4 +36,17 @@ export class AdminController {
   ) {
     return this.admin.rejectVendor(id, dto.reason);
   }
+
+  @Patch('vendors/:id/suspend')
+  suspendVendor(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: RejectVendorDto,
+  ) {
+    return this.admin.suspendVendor(id, dto.reason);
+  }
+
+  @Patch('vendors/:id/unsuspend')
+  unsuspendVendor(@Param('id', ParseIntPipe) id: number) {
+    return this.admin.unsuspendVendor(id);
+  }
 }

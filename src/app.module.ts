@@ -22,8 +22,11 @@ import { ComplaintsModule } from './slices/complaints/complaints.module';
 import { PayrollModule } from './slices/payroll/payroll.module';
 import { RealtimeModule } from './realtime/realtime.module';
 
+import { HealthModule } from './slices/health/health.module';
+
 @Module({
   imports: [
+    HealthModule,
     ConfigModule.forRoot({
       isGlobal: true,
       validationSchema: Joi.object({

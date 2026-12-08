@@ -1,5 +1,7 @@
 import { Role } from '@prisma/client';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsEmail,
   IsIn,
   IsNotEmpty,
@@ -34,4 +36,11 @@ export class RegisterDto {
   @IsString()
   @IsNotEmpty()
   businessName?: string;
+
+  // Links to business documents (licence, ID), for vendors.
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  documents?: string[];
 }
