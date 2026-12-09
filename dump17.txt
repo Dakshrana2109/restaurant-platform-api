@@ -1,0 +1,56 @@
+18:  constructor(private readonly prisma: PrismaService) {}
+35:  private async mustExist(id: number) {
+===ORDER MODEL=== 
+prisma\schema.prisma:88:model User {
+prisma\schema.prisma:118:model RefreshToken {
+prisma\schema.prisma:130:model PasswordResetToken {
+prisma\schema.prisma:139:model Address {
+prisma\schema.prisma:152:model VendorProfile {
+prisma\schema.prisma:166:model Outlet {
+prisma\schema.prisma:197:model MenuCategory {
+prisma\schema.prisma:208:model MenuCard {
+prisma\schema.prisma:219:model Dish {
+prisma\schema.prisma:241:model Offer {
+prisma\schema.prisma:263:model Cart {
+prisma\schema.prisma:279:model CartItem {
+prisma\schema.prisma:290:model Rider {
+prisma\schema.prisma:300:model Order {
+prisma\schema.prisma:331:model OrderItem {
+prisma\schema.prisma:343:model Review {
+prisma\schema.prisma:360:model Complaint {
+prisma\schema.prisma:378:model ComplaintMessage {
+prisma\schema.prisma:389:model PayoutBatch {
+prisma\schema.prisma:402:model PayoutItem {
+prisma\schema.prisma:416:model PlatformSetting {
+prisma\schema.prisma:423:model Notification {
+prisma\schema.prisma:434:model AuditLog {
+model Order {
+  id              Int           @id @default(autoincrement())
+  customerId      Int
+  outletId        Int
+  riderId         Int?
+  offerId         Int?
+  status          OrderStatus   @default(PLACED)
+  subtotal        Decimal       @db.Decimal(10, 2)
+  discount        Decimal       @default(0) @db.Decimal(10, 2)
+  deliveryFee     Decimal       @default(0) @db.Decimal(10, 2)
+  total           Decimal       @db.Decimal(10, 2)
+  paymentMethod   PaymentMethod @default(COD)
+  refundStatus    RefundStatus  @default(NONE)
+  deliveryAddress String
+  deliveryLat     Float
+  deliveryLng     Float
+  placedAt        DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  customer   User        @relation(fields: [customerId], references: [id])
+  outlet     Outlet      @relation(fields: [outletId], references: [id])
+  rider      Rider?      @relation(fields: [riderId], references: [id])
+  offer      Offer?      @relation(fields: [offerId], references: [id])
+  items      OrderItem[]
+  reviews    Review[]
+  complaints Complaint[]
+
+  @@index([customerId])
+  @@index([outletId, status])
+}

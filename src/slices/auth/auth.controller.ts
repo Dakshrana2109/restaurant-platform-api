@@ -50,8 +50,14 @@ export class AuthController {
   }
 
   @Roles(Role.ADMIN)
+  @Get('admins')
+  listAdmins() {
+    return this.auth.listAdmins();
+  }
+
+  @Roles(Role.ADMIN)
   @Post('admins')
-  createAdmin(@Body() dto: CreateAdminDto) {
-    return this.auth.createAdmin(dto);
+  createAdmin(@CurrentUser() user: JwtPayload, @Body() dto: CreateAdminDto) {
+    return this.auth.createAdmin(dto, user.sub);
   }
 }

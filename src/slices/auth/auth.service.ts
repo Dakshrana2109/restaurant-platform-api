@@ -1,3 +1,4 @@
+import { ForbiddenException as ForbiddenEx } from '@nestjs/common';
 import {
   ConflictException,
   ForbiddenException,
@@ -85,7 +86,19 @@ export class AuthService implements OnModuleInit {
   }
 
   // AUTH-02: only an admin can create another admin
-  async createAdmin(dto: CreateAdminDto) {
+  async listAdmins() {
+    return this.prisma.user.findMany({
+      where: { role: Role.ADMIN },
+      select: { id: true, name: true, email: true, status: true, createdAt: true },
+      orderBy: { id: 'asc' },
+    });
+  }
+
+  async createAdmin(dto: CreateAdminDto, actorId?: number) {
+    if (actorId !== undefined) {
+      const main = await this.prisma.user.findFirst({ where: { role: Role.ADMIN }, orderBy: { id: 'asc' } });
+      if (main && main.id !== actorId) throw new ForbiddenEx('Only the main admin can create admins');
+    }
     const email = dto.email.toLowerCase().trim();
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) throw new ConflictException('Email is already registered');
@@ -204,7 +217,7 @@ export class AuthService implements OnModuleInit {
 
     const accessToken = await this.jwt.signAsync(payload, {
       secret: this.config.getOrThrow<string>('JWT_ACCESS_SECRET'),
-      expiresIn: '15m',
+      expiresIn: '1d',
     });
     const refreshToken = await this.jwt.signAsync(
       { ...payload, jti: randomUUID() },

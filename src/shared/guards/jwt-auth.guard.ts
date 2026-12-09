@@ -41,8 +41,8 @@ export class JwtAuthGuard implements CanActivate {
       request.user = await this.jwt.verifyAsync<JwtPayload>(token, {
         secret: this.config.getOrThrow<string>('JWT_ACCESS_SECRET'),
       });
-    } catch {
-      throw new UnauthorizedException('Invalid or expired access token');
+    } catch (e) {
+      console.error('JWT ERROR:', e); throw e;
     }
     return true;
   }

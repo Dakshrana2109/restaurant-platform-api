@@ -107,7 +107,7 @@ export class OutletService {
 
   async remove(id: number) {
     await this.mustExist(id);
-    await this.prisma.outlet.delete({ where: { id } });
-    return { message: 'Outlet deleted' };
+    await this.prisma.outlet.update({ where: { id }, data: { isActive: false, isOpen: false, approvalStatus: ApprovalStatus.REJECTED } });
+    return { message: 'Outlet removed' };
   }
 }

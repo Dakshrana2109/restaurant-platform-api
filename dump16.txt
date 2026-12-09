@@ -1,0 +1,62 @@
+import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { Role } from '@prisma/client';
+import { Throttle } from '@nestjs/throttler';
+import { CurrentUser } from '../../shared/decorators/current-user.decorator';
+import { Public } from '../../shared/decorators/public.decorator';
+import { Roles } from '../../shared/decorators/roles.decorator';
+import type { JwtPayload } from '../../shared/types/jwt-payload';
+import { AuthService } from './auth.service';
+import { CreateAdminDto } from './dto/create-admin.dto';
+import { LoginDto } from './dto/login.dto';
+import { RefreshDto } from './dto/refresh.dto';
+import { RegisterDto } from './dto/register.dto';
+
+@Controller('auth')
+export class AuthController {
+  constructor(private readonly auth: AuthService) { }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Post('register')
+  register(@Body() dto: RegisterDto) {
+    return this.auth.register(dto);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @HttpCode(200)
+  @Post('login')
+  login(@Body() dto: LoginDto) {
+    return this.auth.login(dto);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @HttpCode(200)
+  @Post('refresh')
+  refresh(@Body() dto: RefreshDto) {
+    return this.auth.refresh(dto.refreshToken);
+  }
+
+  @HttpCode(200)
+  @Post('logout')
+  logout(@CurrentUser() user: JwtPayload, @Body() dto: RefreshDto) {
+    return this.auth.logout(user.sub, dto.refreshToken);
+  }
+
+  @Get('me')
+  me(@CurrentUser() user: JwtPayload) {
+    return this.auth.me(user.sub);
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('admins')
+  createAdmin(@Body() dto: CreateAdminDto) {
+    return this.auth.createAdmin(dto);
+  }
+}
+===SERVICE=== 
+16:import { CreateAdminDto } from './dto/create-admin.dto';
+38:    const admins = await this.prisma.user.count({ where: { role: Role.ADMIN } });
+39:    if (admins > 0) return;
+88:  async createAdmin(dto: CreateAdminDto) {

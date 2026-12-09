@@ -49,4 +49,18 @@ export class AdminController {
   unsuspendVendor(@Param('id', ParseIntPipe) id: number) {
     return this.admin.unsuspendVendor(id);
   }
-}
+
+  @Get('customers')
+  listCustomers() {
+    return this.admin.listCustomers();
+  }
+
+  @Get('customers/:id/orders')
+  customerOrders(@Param('id', ParseIntPipe) id: number) {
+    return this.admin.customerOrders(id);
+  }
+
+  @Get('stats')
+  stats() {
+    return this.admin.stats();
+  }}

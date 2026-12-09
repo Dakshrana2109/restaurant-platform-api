@@ -80,4 +80,39 @@ export class AdminService {
       select: brief,
     });
   }
-}
+
+  async listCustomers() {
+    const users = await this.prisma.user.findMany({
+      where: { role: 'CUSTOMER' },
+      select: { id: true, name: true, email: true, phone: true, status: true, createdAt: true },
+      orderBy: { id: 'desc' },
+    });
+    const g = await this.prisma.order.groupBy({
+      by: ['customerId'],
+      _count: { _all: true },
+      _sum: { total: true },
+    });
+    const m = new Map(g.map((x) => [x.customerId, x]));
+    return users.map((u) => ({
+      ...u,
+      orders: m.get(u.id)?._count._all ?? 0,
+      spent: Number(m.get(u.id)?._sum.total ?? 0),
+    }));
+  }
+
+  async customerOrders(id: number) {
+    return this.prisma.order.findMany({
+      where: { customerId: id },
+      select: { id: true, status: true, total: true, placedAt: true, outlet: { select: { name: true } } },
+      orderBy: { id: 'desc' },
+    });
+  }
+
+  async stats() {
+    const [orders, customers, byStatus] = await Promise.all([
+      this.prisma.order.count(),
+      this.prisma.user.count({ where: { role: 'CUSTOMER' } }),
+      this.prisma.order.groupBy({ by: ['status'], _count: { _all: true } }),
+    ]);
+    return { orders, customers, byStatus: byStatus.map((x) => ({ status: x.status, count: x._count._all })) };
+  }}
