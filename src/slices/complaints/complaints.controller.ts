@@ -1,3 +1,7 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../../shared/prisma/prisma.service';
+import { UseInterceptors } from '@nestjs/common';
+import { AuditInterceptor } from '../../shared/interceptors/audit.interceptor';
 import {
   Body,
   Controller,
@@ -61,6 +65,7 @@ export class CustomerComplaintsController {
 }
 
 @Roles(Role.ADMIN)
+@UseInterceptors(AuditInterceptor)
 @Controller('admin/complaints')
 export class AdminComplaintsController {
   constructor(private readonly complaints: ComplaintsService) {}
@@ -97,5 +102,63 @@ export class AdminComplaintsController {
   @Post(':id/messages')
   reply(@Param('id', ParseIntPipe) id: number, @Body() dto: MessageDto) {
     return this.complaints.adminReply(id, dto.message);
+  }
+}
+
+@Roles(Role.VENDOR)
+@Controller('vendor/support')
+export class VendorSupportController {
+  constructor(private readonly prisma: PrismaService) {}
+
+  @Post()
+  create(@CurrentUser() u: JwtPayload, @Body() dto: CreateComplaintDto) {
+    return this.prisma.complaint.create({
+      data: {
+        customerId: u.sub,
+        channel: 'vendor',
+        subject: dto.subject,
+        description: dto.description,
+        messages: { create: { sender: 'vendor', message: dto.description } },
+      },
+      include: { messages: true },
+    });
+  }
+
+  @Get()
+  list(@CurrentUser() u: JwtPayload) {
+    return this.prisma.complaint.findMany({
+      where: { customerId: u.sub, channel: 'vendor' },
+      orderBy: { id: 'desc' },
+    });
+  }
+
+  @Get(':id')
+  async one(@CurrentUser() u: JwtPayload, @Param('id', ParseIntPipe) id: number) {
+    const t = await this.prisma.complaint.findFirst({
+      where: { id, customerId: u.sub, channel: 'vendor' },
+      include: { messages: { orderBy: { id: 'asc' } } },
+    });
+    if (!t) throw new NotFoundException('Ticket not found');
+    return t;
+  }
+
+  @Post(':id/messages')
+  async reply(
+    @CurrentUser() u: JwtPayload,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: MessageDto,
+  ) {
+    const t = await this.prisma.complaint.findFirst({
+      where: { id, customerId: u.sub, channel: 'vendor' },
+    });
+    if (!t) throw new NotFoundException('Ticket not found');
+    if (t.status === 'RESOLVED') throw new BadRequestException('This ticket is already resolved');
+    await this.prisma.complaintMessage.create({
+      data: { complaintId: id, sender: 'vendor', message: dto.message },
+    });
+    return this.prisma.complaint.findFirst({
+      where: { id },
+      include: { messages: { orderBy: { id: 'asc' } } },
+    });
   }
 }

@@ -1,3 +1,5 @@
+import { UseInterceptors } from '@nestjs/common';
+import { AuditInterceptor } from '../../shared/interceptors/audit.interceptor';
 import { Body, Controller, Get, Patch } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
@@ -7,6 +9,7 @@ import { UpdateSettingsDto } from './dto/settings.dto';
 import { SettingsService } from './settings.service';
 
 @Roles(Role.ADMIN)
+@UseInterceptors(AuditInterceptor)
 @Controller('admin/settings')
 export class AdminSettingsController {
   constructor(private readonly settings: SettingsService) {}

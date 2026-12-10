@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { ForbiddenException as ForbiddenEx } from '@nestjs/common';
 import {
   ConflictException,
@@ -89,7 +90,7 @@ export class AuthService implements OnModuleInit {
   async listAdmins() {
     return this.prisma.user.findMany({
       where: { role: Role.ADMIN },
-      select: { id: true, name: true, email: true, status: true, createdAt: true },
+      select: { id: true, name: true, email: true, status: true, createdAt: true, isManager: true, permissions: true },
       orderBy: { id: 'asc' },
     });
   }
@@ -217,7 +218,7 @@ export class AuthService implements OnModuleInit {
 
     const accessToken = await this.jwt.signAsync(payload, {
       secret: this.config.getOrThrow<string>('JWT_ACCESS_SECRET'),
-      expiresIn: '1d',
+      expiresIn: '15m',
     });
     const refreshToken = await this.jwt.signAsync(
       { ...payload, jti: randomUUID() },
@@ -237,4 +238,33 @@ export class AuthService implements OnModuleInit {
 
     return { user: this.sanitize(user), accessToken, refreshToken };
   }
-}
+
+  async forgot(email: string) {
+    const user = await this.prisma.user.findUnique({ where: { email: email.toLowerCase().trim() } });
+    if (!user) return { message: 'If the email exists, a reset link has been created' };
+    const token = randomUUID();
+    await this.prisma.passwordResetToken.create({
+      data: { userId: user.id, tokenHash: sha256(token), expiresAt: new Date(Date.now() + 30 * 60 * 1000) },
+    });
+    return { message: 'Reset link created (demo mode: no email is sent)', resetToken: token };
+  }
+
+  async reset(token: string, password: string) {
+    const row = await this.prisma.passwordResetToken.findFirst({
+      where: { tokenHash: sha256(token), usedAt: null, expiresAt: { gt: new Date() } },
+    });
+    if (!row) throw new BadRequestException('Reset link is invalid or expired');
+    await this.prisma.user.update({ where: { id: row.userId }, data: { passwordHash: await bcrypt.hash(password, 10) } });
+    await this.prisma.passwordResetToken.update({ where: { id: row.id }, data: { usedAt: new Date() } });
+    await this.prisma.refreshToken.updateMany({ where: { userId: row.userId, revokedAt: null }, data: { revokedAt: new Date() } });
+    return { message: 'Password updated. You can log in now.' };
+  }
+
+  async notices(userId: number) {
+    return this.prisma.notification.findMany({ where: { userId }, orderBy: { id: 'desc' }, take: 30 });
+  }
+
+  async readNotices(userId: number) {
+    await this.prisma.notification.updateMany({ where: { userId, isRead: false }, data: { isRead: true } });
+    return { message: 'ok' };
+  }}

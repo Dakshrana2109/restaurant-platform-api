@@ -1,3 +1,5 @@
+import { UseInterceptors } from '@nestjs/common';
+import { AuditInterceptor } from '../../shared/interceptors/audit.interceptor';
 import {
   Body,
   Controller,
@@ -15,6 +17,7 @@ import { CreateBatchDto } from './dto/create-batch.dto';
 import { PayrollService } from './payroll.service';
 
 @Roles(Role.ADMIN)
+@UseInterceptors(AuditInterceptor)
 @Controller('admin/payroll')
 export class AdminPayrollController {
   constructor(private readonly payroll: PayrollService) {}

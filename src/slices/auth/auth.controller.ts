@@ -1,3 +1,4 @@
+import { ForgotDto, ResetDto } from './dto/reset.dto';
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { Throttle } from '@nestjs/throttler';
@@ -60,4 +61,30 @@ export class AuthController {
   createAdmin(@CurrentUser() user: JwtPayload, @Body() dto: CreateAdminDto) {
     return this.auth.createAdmin(dto, user.sub);
   }
-}
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @HttpCode(200)
+  @Post('forgot')
+  forgot(@Body() dto: ForgotDto) {
+    return this.auth.forgot(dto.email);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @HttpCode(200)
+  @Post('reset')
+  reset(@Body() dto: ResetDto) {
+    return this.auth.reset(dto.token, dto.password);
+  }
+
+  @Get('notices')
+  notices(@CurrentUser() user: JwtPayload) {
+    return this.auth.notices(user.sub);
+  }
+
+  @HttpCode(200)
+  @Post('notices/read')
+  readNotices(@CurrentUser() user: JwtPayload) {
+    return this.auth.readNotices(user.sub);
+  }}

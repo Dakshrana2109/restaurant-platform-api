@@ -1,3 +1,5 @@
+import { UseInterceptors } from '@nestjs/common';
+import { AuditInterceptor } from '../../shared/interceptors/audit.interceptor';
 import {
   Body,
   Controller,
@@ -33,6 +35,7 @@ export class VendorOffersController {
 }
 
 @Roles(Role.ADMIN)
+@UseInterceptors(AuditInterceptor)
 @Controller('admin/offers')
 export class AdminOffersController {
   constructor(private readonly offers: OffersService) {}

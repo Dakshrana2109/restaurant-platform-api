@@ -115,4 +115,25 @@ export class AdminService {
       this.prisma.order.groupBy({ by: ['status'], _count: { _all: true } }),
     ]);
     return { orders, customers, byStatus: byStatus.map((x) => ({ status: x.status, count: x._count._all })) };
+  }
+  async listAudit() {
+    return this.prisma.auditLog.findMany({
+      orderBy: { id: 'desc' },
+      take: 200,
+      include: { actor: { select: { name: true, email: true } } },
+    });
+  }
+
+  async sendNotice(title: string, body: string) {
+    const users = await this.prisma.user.findMany({ where: { role: 'CUSTOMER' }, select: { id: true } });
+    await this.prisma.notification.createMany({ data: users.map((u) => ({ userId: u.id, title, body })) });
+    return { sent: users.length };
+  }
+
+  async setManager(id: number, isManager: boolean, permissions: string[]) {
+    return this.prisma.user.update({
+      where: { id },
+      data: { isManager, permissions },
+      select: { id: true, name: true, isManager: true, permissions: true },
+    });
   }}

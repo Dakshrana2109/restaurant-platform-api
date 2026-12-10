@@ -42,7 +42,7 @@ export class JwtAuthGuard implements CanActivate {
         secret: this.config.getOrThrow<string>('JWT_ACCESS_SECRET'),
       });
     } catch (e) {
-      console.error('JWT ERROR:', e); throw e;
+      throw new UnauthorizedException('Invalid or expired token');
     }
     return true;
   }

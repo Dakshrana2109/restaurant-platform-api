@@ -1,3 +1,7 @@
+import { UseInterceptors } from '@nestjs/common';
+import { AuditInterceptor } from '../../shared/interceptors/audit.interceptor';
+import { Post } from '@nestjs/common';
+import { ManagerDto, NoticeDto } from './dto/admin-extra.dto';
 import {
   Body,
   Controller,
@@ -15,6 +19,7 @@ import { RejectVendorDto } from './dto/reject-vendor.dto';
 
 // Every door in this file is for admins only.
 @Roles(Role.ADMIN)
+@UseInterceptors(AuditInterceptor)
 @Controller('admin')
 export class AdminController {
   constructor(private readonly admin: AdminService) {}
@@ -63,4 +68,18 @@ export class AdminController {
   @Get('stats')
   stats() {
     return this.admin.stats();
+  }
+  @Get('audit')
+  audit() {
+    return this.admin.listAudit();
+  }
+
+  @Post('notices')
+  notice(@Body() dto: NoticeDto) {
+    return this.admin.sendNotice(dto.title, dto.body);
+  }
+
+  @Patch('managers/:id')
+  manager(@Param('id', ParseIntPipe) id: number, @Body() dto: ManagerDto) {
+    return this.admin.setManager(id, dto.isManager, dto.permissions);
   }}

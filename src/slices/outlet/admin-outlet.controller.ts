@@ -1,3 +1,5 @@
+import { UseInterceptors } from '@nestjs/common';
+import { AuditInterceptor } from '../../shared/interceptors/audit.interceptor';
 import {
   Body,
   Controller,
@@ -16,6 +18,7 @@ import { OutletService } from './outlet.service';
 
 // Admin doors: every route is for admins only.
 @Roles(Role.ADMIN)
+@UseInterceptors(AuditInterceptor)
 @Controller('admin/outlets')
 export class AdminOutletController {
   constructor(private readonly outlets: OutletService) {}
