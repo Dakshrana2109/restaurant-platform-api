@@ -9,7 +9,6 @@ const rad = (d: number) => (d * Math.PI) / 180;
 // A live outlet is active, open, approved, and its vendor is approved too.
 const LIVE: Prisma.OutletWhereInput = {
   isActive: true,
-  isOpen: true,
   approvalStatus: ApprovalStatus.APPROVED,
   vendor: { approvalStatus: ApprovalStatus.APPROVED },
 };
@@ -75,7 +74,7 @@ export class CatalogService {
         avgRating: o.avgRating,
         ratingCount: o.ratingCount,
         distanceKm: Math.round(d * 100) / 100,
-        openNow: isWithinHours(o.openTime, o.closeTime, now),
+        openNow: o.isOpen,
         hasOffer: platformOffer || outletOffers.has(o.id),
       }));
 
@@ -105,7 +104,7 @@ export class CatalogService {
         openTime: true,
         closeTime: true,
         isOpen: true,
-      },
+            },
     });
     if (!outlet) throw new NotFoundException('Outlet not found');
 
@@ -132,7 +131,7 @@ export class CatalogService {
       },
     });
     return {
-      outlet,
+      outlet: { ...outlet, openNow: outlet.isOpen },
       activeCards: live.map((c) => ({ id: c.id, name: c.name })),
       categories,
     };

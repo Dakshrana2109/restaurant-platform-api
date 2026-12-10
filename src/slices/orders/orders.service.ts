@@ -77,6 +77,7 @@ export class OrdersService {
             create: priced.items.map((i) => ({
               dishId: i.dishId,
               quantity: i.quantity,
+              variant: (i as any).variant ?? null,
               unitPrice: i.unitPrice,
             })),
           },

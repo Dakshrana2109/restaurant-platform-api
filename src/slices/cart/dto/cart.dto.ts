@@ -1,4 +1,4 @@
-import {
+﻿import {
   IsArray,
   IsInt,
   IsNotEmpty,
@@ -23,16 +23,30 @@ export class AddItemDto {
   quantity!: number;
 
   @IsOptional()
+  @IsString()
+  variant?: string;
+
+  @IsOptional()
   @IsArray()
   @IsString({ each: true })
   addOns?: string[];
 }
 
 export class UpdateItemDto {
+  @IsOptional()
   @IsInt()
   @Min(1)
   @Max(50)
-  quantity!: number;
+  quantity?: number;
+
+  @IsOptional()
+  @IsString()
+  variant?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  addOns?: string[];
 }
 
 export class ApplyOfferDto {
@@ -40,3 +54,4 @@ export class ApplyOfferDto {
   @IsNotEmpty()
   code!: string;
 }
+

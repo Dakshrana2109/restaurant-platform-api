@@ -1,4 +1,4 @@
-import {
+﻿import {
   Body,
   Controller,
   Delete,
@@ -56,7 +56,7 @@ export class CartController {
     @Param('itemId', ParseIntPipe) itemId: number,
     @Body() dto: UpdateItemDto,
   ) {
-    return this.carts.updateItem(u.sub, id, itemId, dto.quantity);
+    return this.carts.updateItem(u.sub, id, itemId, dto);
   }
 
   @Delete(':id/items/:itemId')

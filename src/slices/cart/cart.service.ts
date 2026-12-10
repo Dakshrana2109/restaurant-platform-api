@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -12,7 +12,7 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
-import { AddItemDto } from './dto/cart.dto';
+import { AddItemDto, UpdateItemDto } from './dto/cart.dto';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
@@ -65,11 +65,15 @@ export class CartService {
       const extra = offered
         .filter((a) => chosen.includes(a.name))
         .reduce((s, a) => s + Number(a.price), 0);
-      const unitPrice = r2(Number(it.dish.price) + extra);
+      const variants = list(it.dish.variants) as { name: string; price: number }[];
+      const chosenVariant = variants.find(v => v.name === (it as any).variant);
+      const basePrice = chosenVariant ? Number(chosenVariant.price) : Number(it.dish.price);
+      const unitPrice = r2(basePrice + extra);
       return {
         itemId: it.id,
         dishId: it.dishId,
         name: it.dish.name,
+        variant: (it as any).variant,
         quantity: it.quantity,
         addOns: chosen,
         unitPrice,
@@ -162,19 +166,36 @@ export class CartService {
       where: { id: dto.dishId, outletId: cart.outletId, isAvailable: true },
     });
     if (!dish) throw new NotFoundException('Dish not available at this outlet');
+    const selectedVariant = dto.variant || null;
+    const variants = list(dish.variants) as { name: string }[];
+
+    if (
+      selectedVariant &&
+      !variants.some((v) => v.name === selectedVariant)
+    ) {
+      throw new BadRequestException('Unknown variant for this dish');
+    }
+
     const wanted = [...(dto.addOns ?? [])].sort();
-    const known = (list(dish.addOns) as { name: string }[]).map((a) => a.name);
+    const known = (list(dish.addOns) as { name: string }[]).map(
+      (a) => a.name,
+    );
+
     if (wanted.some((n) => !known.includes(n))) {
       throw new BadRequestException('Unknown add-on for this dish');
     }
+
     const same = await this.prisma.cartItem.findMany({
       where: { cartId, dishId: dish.id },
     });
+
     const match = same.find(
       (i) =>
+        (i.variant ?? null) === selectedVariant &&
         JSON.stringify((list(i.addOns) as string[]).slice().sort()) ===
-        JSON.stringify(wanted),
+          JSON.stringify(wanted),
     );
+
     if (match) {
       await this.prisma.cartItem.update({
         where: { id: match.id },
@@ -182,7 +203,7 @@ export class CartService {
       });
     } else {
       await this.prisma.cartItem.create({
-        data: { cartId, dishId: dish.id, quantity: dto.quantity, addOns: wanted },
+        data: { cartId, dishId: dish.id, quantity: dto.quantity, variant: selectedVariant, addOns: wanted },
       });
     }
     return this.view(customerId, cartId);
@@ -192,17 +213,64 @@ export class CartService {
     customerId: number,
     cartId: number,
     itemId: number,
-    quantity: number,
+    dto: UpdateItemDto,
   ) {
     await this.ownCart(customerId, cartId);
+
     const item = await this.prisma.cartItem.findFirst({
       where: { id: itemId, cartId },
     });
+
     if (!item) throw new NotFoundException('Cart item not found');
+
+    const dish = await this.prisma.dish.findUnique({
+      where: { id: item.dishId },
+    });
+
+    if (!dish) throw new NotFoundException('Dish not found');
+
+    const data: Prisma.CartItemUpdateInput = {};
+
+    if (dto.quantity !== undefined) {
+      data.quantity = dto.quantity;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(dto, 'variant')) {
+      const selectedVariant = dto.variant || null;
+      const variants = list(dish.variants) as { name: string }[];
+
+      if (
+        selectedVariant &&
+        !variants.some((v) => v.name === selectedVariant)
+      ) {
+        throw new BadRequestException('Unknown variant for this dish');
+      }
+
+      data.variant = selectedVariant;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(dto, 'addOns')) {
+      const wanted = [...(dto.addOns ?? [])].sort();
+      const known = (list(dish.addOns) as { name: string }[]).map(
+        (a) => a.name,
+      );
+
+      if (wanted.some((name) => !known.includes(name))) {
+        throw new BadRequestException('Unknown add-on for this dish');
+      }
+
+      data.addOns = wanted as Prisma.InputJsonValue;
+    }
+
+    if (Object.keys(data).length === 0) {
+      throw new BadRequestException('No item updates provided');
+    }
+
     await this.prisma.cartItem.update({
       where: { id: itemId },
-      data: { quantity },
+      data,
     });
+
     return this.view(customerId, cartId);
   }
 
@@ -251,3 +319,8 @@ export class CartService {
     return this.view(customerId, cartId);
   }
 }
+
+
+
+
+

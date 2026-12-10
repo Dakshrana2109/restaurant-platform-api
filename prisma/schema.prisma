@@ -281,6 +281,7 @@ model CartItem {
   cartId   Int
   dishId   Int
   quantity Int   @default(1)
+  variant  String?
   addOns   Json?
 
   cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
@@ -333,6 +334,7 @@ model OrderItem {
   orderId   Int
   dishId    Int
   quantity  Int
+  variant   String?
   unitPrice Decimal @db.Decimal(10, 2)
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -442,3 +444,4 @@ model AuditLog {
 
   actor User @relation(fields: [actorId], references: [id])
 }
+
